@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2025香囊配制工坊</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#A65E44',
+            secondary: '#D9B38C',
+            accent: '#9E2A2B',
+            light: '#F2E8CF',
+            dark: '#33272A'
+          },
+          fontFamily: {
+            sans: ['Noto Sans SC', 'sans-serif'],
+            serif: ['Noto Serif SC', 'serif']
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .bg-pattern {
+        background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z' fill='%23a65e44' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+      }
+      .fragrance-hover {
+        transition: all 0.3s ease;
+      }
+      .fragrance-hover:hover {
+        transform: translateY(-5px) scale(1.03);
+        box-shadow: 0 10px 25px -5px rgba(166, 94, 68, 0.3);
+      }
+      .selected {
+        border-color: #9E2A2B;
+        background-color: rgba(158, 42, 43, 0.1);
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(158, 42, 43, 0.2);
+      }
+      .pulse {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+      .fade-in {
+        animation: fadeIn 1s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-light bg-pattern min-h-screen font-sans text-dark">
+  <!-- 顶部导航 -->
+  <header class="bg-primary text-light shadow-md">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa fa-leaf text-2xl"></i>
+        <h1 class="text-xl md:text-2xl font-serif font-bold">2025香囊配制工坊</h1>
+      </div>
+      <div class="hidden md:flex items-center space-x-4">
+        <button id="instructionsBtn" class="hover:text-secondary transition-colors">
+          <i class="fa fa-book mr-1"></i> 玩法说明
+        </button>
+        <button id="resetBtn" class="hover:text-secondary transition-colors">
+          <i class="fa fa-refresh mr-1"></i> 重新开始
+        </button>
+      </div>
+      <button id="mobileMenuBtn" class="md:hidden text-xl">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    <!-- 移动端菜单 -->
+    <div id="mobileMenu" class="hidden md:hidden bg-primary/95 backdrop-blur-sm">
+      <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+        <button id="mobileInstructionsBtn" class="py-2 hover:text-secondary transition-colors text-left">
+          <i class="fa fa-book mr-2"></i> 玩法说明
+        </button>
+        <button id="mobileResetBtn" class="py-2 hover:text-secondary transition-colors text-left">
+          <i class="fa fa-refresh mr-2"></i> 重新开始
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-6 md:py-10">
+    <!-- 游戏介绍 -->
+    <div class="text-center mb-8 fade-in">
+      <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-serif font-bold text-primary mb-3">2025专属香囊调配</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">从下方选择3-5种香料，配制独特功效的年度香囊。传统智慧与现代需求的完美融合！</p>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- 左侧：香料选择区 -->
+      <div class="lg:w-2/3">
+        <div class="bg-white rounded-xl shadow-lg p-5 mb-6">
+          <h3 class="text-xl font-serif font-semibold text-primary mb-4 flex items-center">
+            <i class="fa fa-list-ul mr-2"></i> 精选香料库
+          </h3>
+          <p class="text-sm text-gray-500 mb-4">请选择 <span id="requiredCount" class="font-semibold text-accent">3-5</span> 种香料</p>
+          
+          <div id="fragranceGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <!-- 香料项将通过JS动态生成 -->
+          </div>
+        </div>
+        
+        <div class="text-center">
+          <button id="createBtn" class="bg-accent hover:bg-accent/90 text-white font-medium py-3 px-8 rounded-full shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none" disabled>
+            <i class="fa fa-magic mr-2"></i> 生成2025专属香囊
+          </button>
+        </div>
+      </div>
+      
+      <!-- 右侧：结果展示区 -->
+      <div class="lg:w-1/3">
+        <div class="bg-white rounded-xl shadow-lg p-5 h-full flex flex-col">
+          <h3 class="text-xl font-serif font-semibold text-primary mb-4 flex items-center">
+            <i class="fa fa-gift mr-2"></i> 你的2025香囊
+          </h3>
+          
+          <div id="resultArea" class="flex-1 flex flex-col items-center justify-center text-center p-4 border-2 border-dashed border-gray-200 rounded-lg mb-4">
+            <img id="sachetImage" src="https://picsum.photos/id/96/300/300" alt="香囊预览" class="w-48 h-48 object-contain mb-4 rounded-full opacity-70">
+            <h4 id="sachetName" class="text-xl font-medium text-gray-500 mb-2">等待配制...</h4>
+            <p id="sachetDescription" class="text-gray-400">选择香料并点击生成按钮</p>
+          </div>
+          
+          <div id="effectArea" class="hidden">
+            <h4 class="font-medium text-primary mb-2">功效分析:</h4>
+            <div id="effectsList" class="flex flex-wrap gap-2 mb-4">
+              <!-- 功效标签将通过JS动态生成 -->
+            </div>
+            
+            <h4 class="font-medium text-primary mb-2">作用详解:</h4>
+            <div id="effectDetails" class="text-sm text-gray-600 mb-4 p-3 bg-light/50 rounded-lg">
+              <!-- 详细说明将通过JS动态生成 -->
+            </div>
+            
+            <h4 class="font-medium text-primary mb-2">配方:</h4>
+            <div id="ingredientsList" class="text-sm text-gray-600 mb-2">
+              <!-- 配方将通过JS动态生成 -->
+            </div>
+            
+            <div class="text-sm text-gray-500 italic">
+              <i class="fa fa-star text-yellow-500 mr-1"></i> 2025品质评分: <span id="qualityScore" class="font-medium">0</span>/10
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 说明模态框 -->
+  <div id="instructionsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-serif font-bold text-primary">2025玩法说明</h3>
+        <button id="closeInstructionsBtn" class="text-gray-500 hover:text-accent">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-gray-700">
+        <p>1. 从8种精选香料中选择3-5种进行搭配</p>
+        <p>2. 点击"生成2025专属香囊"按钮，获取你的年度配方</p>
+        <p>3. 每种组合会产生独特功效，系统提供专业分析</p>
+        <p>4. 尝试不同组合，找到最适合2025年的个人香囊</p>
+        <p class="text-accent font-medium mt-4">提示：2025年限定配方隐藏着特别功效哦！</p>
+      </div>
+      <div class="mt-6 text-center">
+        <button id="gotItBtn" class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-full transition-colors">
+          开始调配
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="bg-primary/10 mt-10 py-6">
+    <div class="container mx-auto px-4 text-center text-gray-600 text-sm">
+      <p>2025香囊配制工坊 &copy; 2025 | 传统智慧·现代生活</p>
+    </div>
+  </footer>
+
+  <script>
+    // 8种精选香料
+    const fragrances = [
+      { 
+        id: 1, 
+        name: '艾草', 
+        icon: 'fa-leaf', 
+        effect: '驱邪', 
+        description: '艾草性温，具有驱寒除湿、驱虫杀菌的功效，是传统香囊的常用药材',
+        image: 'https://picsum.photos/id/106/100/100' 
+      },
+      { 
+        id: 2, 
+        name: '薄荷', 
+        icon: 'fa-snowflake-o', 
+        effect: '清凉', 
+        description: '薄荷气味清凉，能提神醒脑、缓解疲劳，同时具有一定的驱蚊效果',
+        image: 'https://picsum.photos/id/118/100/100' 
+      },
+      { 
+        id: 3, 
+        name: '薰衣草', 
+        icon: 'fa-pagelines', 
+        effect: '安神', 
+        description: '薰衣草具有镇静安神的作用，有助于改善睡眠质量，缓解焦虑情绪',
+        image: 'https://picsum.photos/id/127/100/100' 
+      },
+      { 
+        id: 4, 
+        name: '玫瑰', 
+        icon: 'fa-heart', 
+        effect: '养颜', 
+        description: '玫瑰能理气解郁、活血散瘀，气味芬芳，有养颜美容、舒缓情绪的功效',
+        image: 'https://picsum.photos/id/152/100/100' 
+      },
+      { 
+        id: 5, 
+        name: '檀香', 
+        icon: 'fa-fire', 
+        effect: '静心', 
+        description: '檀香气味醇厚，能镇静安神、清心净气，有助于集中注意力',
+        image: 'https://picsum.photos/id/167/100/100' 
+      },
+      { 
+        id: 6, 
+        name: '白芷', 
+        icon: 'fa-medkit', 
+        effect: '防疫', 
+        description: '白芷具有芳香化湿、祛风止痛的功效，传统上用于防疫避秽',
+        image: 'https://picsum.photos/id/177/100/100' 
+      },
+      { 
+        id: 7, 
+        name: '丁香', 
+        icon: 'fa-star', 
+        effect: '驱虫', 
+        description: '丁香气烈，能温中降逆、散寒止痛，同时是天然的驱虫剂',
+        image: 'https://picsum.photos/id/187/100/100' 
+      },
+      { 
+        id: 8, 
+        name: '陈皮', 
+        icon: 'fa-cutlery', 
+        effect: '理气', 
+        description: '陈皮能理气健脾、燥湿化痰，有助于消化，气味芳香宜人',
+        image: 'https://picsum.photos/id/237/100/100' 
+      }
+    ];
+
+    // 2025年限定特殊配方
+    const specialRecipes = [
+      { 
+        ingredients: [1, 6, 7], 
+        name: '2025新岁防疫香囊', 
+        description: '年度推荐防疫配方，融合传统智慧与现代需求', 
+        effects: ['防疫', '驱邪', '驱虫'], 
+        effectDetails: '2025年特别调配的防疫配方，结合艾草的驱邪特性、白芷的防疫功效和丁香的驱虫能力，形成三重防护。特别适合季节交替时使用，为健康保驾护航。',
+        quality: 9,
+        image: 'https://picsum.photos/id/24/300/300'
+      },
+      { 
+        ingredients: [3, 5, 2], 
+        name: '2025清宁减压香囊', 
+        description: '针对现代生活压力设计的安神配方', 
+        effects: ['安神', '静心', '清凉'], 
+        effectDetails: '专为2025年快节奏生活设计，薰衣草的安神功效帮助改善睡眠，檀香的静心作用缓解焦虑，薄荷的清凉感提升专注力，是职场人士的理想选择。',
+        quality: 8,
+        image: 'https://picsum.photos/id/25/300/300'
+      },
+      { 
+        ingredients: [4, 8, 5], 
+        name: '2025焕颜理气香囊', 
+        description: '年度养颜配方，内调外养结合', 
+        effects: ['养颜', '理气', '静心'], 
+        effectDetails: '2025年人气养颜配方，玫瑰促进气血运行改善气色，陈皮调理脾胃促进代谢，檀香平衡情绪减少压力性肌肤问题。长期使用，由内而外焕发健康光彩。',
+        quality: 8,
+        image: 'https://picsum.photos/id/26/300/300'
+      },
+      { 
+        ingredients: [2, 4, 8], 
+        name: '2025清畅活力香囊', 
+        description: '唤醒身心活力的年度配方', 
+        effects: ['清凉', '养颜', '理气'], 
+        effectDetails: '2025年特别推出的活力配方，薄荷带来清新活力，玫瑰舒缓情绪，陈皮促进消化循环。适合春夏季使用，帮助身体排出浊气，保持轻盈状态。',
+        quality: 8,
+        image: 'https://picsum.photos/id/27/300/300'
+      }
+    ];
+
+    // 香囊命名模板（按功效组合分类）
+    const nameTemplates = {
+      // 包含安神/静心的组合
+      calm: [
+        "{0}{1}宁心袋",
+        "2025{0}静气香",
+        "{1}{2}安神佩",
+        "清宁{0}香囊",
+        "静心{1}合香"
+      ],
+      // 包含防疫/驱邪/驱虫的组合
+      protect: [
+        "2025{0}护佑袋",
+        "{1}{2}安护香",
+        "御邪{0}香囊",
+        "护佑{1}合香",
+        "{0}{2}防护佩"
+      ],
+      // 包含养颜/理气的组合
+      beauty: [
+        "2025{0}焕颜袋",
+        "{1}{2}养颜香",
+        "润容{0}香囊",
+        "理气{1}合香",
+        "{0}{2}美韵佩"
+      ],
+      // 包含清凉的组合
+      fresh: [
+        "2025{0}清润袋",
+        "{1}{2}清凉香",
+        "沁心{0}香囊",
+        "清舒{1}合香",
+        "{0}{2}爽气佩"
+      ],
+      // 通用组合
+      general: [
+        "2025{0}{1}合香",
+        "{1}{2}韵香囊",
+        "{0}新韵佩",
+        "{1}清和袋",
+        "{2}{0}雅香"
+      ]
+    };
+
+    // DOM元素
+    const fragranceGrid = document.getElementById('fragranceGrid');
+    const createBtn = document.getElementById('createBtn');
+    const selectedCountEl = document.getElementById('requiredCount');
+    const resultArea = document.getElementById('resultArea');
+    const sachetImage = document.getElementById('sachetImage');
+    const sachetName = document.getElementById('sachetName');
+    const sachetDescription = document.getElementById('sachetDescription');
+    const effectArea = document.getElementById('effectArea');
+    const effectsList = document.getElementById('effectsList');
+    const effectDetails = document.getElementById('effectDetails');
+    const ingredientsList = document.getElementById('ingredientsList');
+    const qualityScore = document.getElementById('qualityScore');
+    const resetBtn = document.getElementById('resetBtn');
+    const mobileResetBtn = document.getElementById('mobileResetBtn');
+    const instructionsBtn = document.getElementById('instructionsBtn');
+    const mobileInstructionsBtn = document.getElementById('mobileInstructionsBtn');
+    const instructionsModal = document.getElementById('instructionsModal');
+    const closeInstructionsBtn = document.getElementById('closeInstructionsBtn');
+    const gotItBtn = document.getElementById('gotItBtn');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    // 选中的香料
+    let selectedFragrances = [];
+
+    // 初始化香料网格
+    function initFragranceGrid() {
+      fragrances.forEach(fragrance => {
+        const fragranceEl = document.createElement('div');
+        fragranceEl.id = `fragrance-${fragrance.id}`;
+        fragranceEl.className = 'fragrance-item fragrance-hover border border-gray-200 rounded-lg p-3 flex flex-col items-center cursor-pointer';
+        fragranceEl.innerHTML = `
+          <img src="${fragrance.image}" alt="${fragrance.name}" class="w-16 h-16 object-cover rounded-full mb-2">
+          <i class="fa ${fragrance.icon} text-primary mb-1"></i>
+          <span class="text-sm font-medium">${fragrance.name}</span>
+          <span class="text-xs text-gray-500 mt-1">${fragrance.effect}</span>
+        `;
+        
+        // 添加香料详情提示
+        fragranceEl.setAttribute('title', `${fragrance.name}：${fragrance.description}`);
+        
+        fragranceEl.addEventListener('click', () => toggleFragrance(fragrance.id));
+        fragranceGrid.appendChild(fragranceEl);
+      });
+    }
+
+    // 切换香料选择状态
+    function toggleFragrance(id) {
+      const index = selectedFragrances.indexOf(id);
+      const fragranceEl = document.getElementById(`fragrance-${id}`);
+      
+      if (index === -1) {
+        // 选中香料
+        if (selectedFragrances.length < 5) {
+          selectedFragrances.push(id);
+          fragranceEl.classList.add('selected');
+          updateCreateButton();
+        }
+      } else {
+        // 取消选中
+        selectedFragrances.splice(index, 1);
+        fragranceEl.classList.remove('selected');
+        updateCreateButton();
+      }
+      
+      // 更新选中数量显示
+      const remaining = 3 - selectedFragrances.length;
+      selectedCountEl.textContent = remaining > 0 ? `${remaining}种剩余` : '已满足';
+    }
+
+    // 更新生成按钮状态
+    function updateCreateButton() {
+      createBtn.disabled = !(selectedFragrances.length >= 3 && selectedFragrances.length <= 5);
+    }
+
+    // 生成香囊名称
+    function generateSachetName(selectedItems, effects) {
+      // 提取香料名称
+      const names = selectedItems.map(item => item.name);
+      
+      // 根据功效选择命名模板
+      let templateType = 'general';
+      if (effects.some(e => ['安神', '静心'].includes(e))) {
+        templateType = 'calm';
+      } else if (effects.some(e => ['防疫', '驱邪', '驱虫'].includes(e))) {
+        templateType = 'protect';
+      } else if (effects.some(e => ['养颜', '理气'].includes(e))) {
+        templateType = 'beauty';
+      } else if (effects.includes('清凉')) {
+        templateType = 'fresh';
+      }
+      
+      // 随机选择一个模板
+      const templates = nameTemplates[templateType];
+      const template = templates[Math.floor(Math.random() * templates.length)];
+      
+      // 替换模板中的占位符
+      let name = template;
+      name = name.replace('{0}', names[0]);
+      name = name.replace('{1}', names.length > 1 ? names[1] : names[0]);
+      name = name.replace('{2}', names.length > 2 ? names[2] : names[0]);
+      
+      return name;
+    }
+
+    // 生成香囊
+    function createSachet() {
+      // 检查是否为特殊配方
+      let specialRecipe = null;
+      for (const recipe of specialRecipes) {
+        // 检查是否是相同的 ingredients (不考虑顺序)
+        if (
+          recipe.ingredients.length === selectedFragrances.length &&
+          recipe.ingredients.every(id => selectedFragrances.includes(id))
+        ) {
+          specialRecipe = recipe;
+          break;
+        }
+      }
+      
+      if (specialRecipe) {
+        // 特殊配方
+        displaySachetResult(
+          specialRecipe.name,
+          specialRecipe.description,
+          specialRecipe.effects,
+          specialRecipe.effectDetails,
+          specialRecipe.ingredients,
+          specialRecipe.quality,
+          specialRecipe.image
+        );
+      } else {
+        // 普通配方
+        // 获取选中的香料信息
+        const selectedItems = selectedFragrances.map(id => 
+          fragrances.find(f => f.id === id)
+        );
+        
+        // 生成效果和详细说明
+        const effects = [...new Set(selectedItems.map(item => item.effect))];
+        
+        // 生成详细作用说明
+        let details = "2025年定制配方，融合传统香料的自然能量：";
+        if (effects.includes('驱邪') || effects.includes('防疫') || effects.includes('驱虫')) {
+          details += " 增强防护力，净化周围环境，";
+        }
+        if (effects.includes('安神') || effects.includes('静心')) {
+          details += " 平衡情绪波动，提升心理韧性，";
+        }
+        if (effects.includes('清凉')) {
+          details += " 带来清爽感受，提升专注力，";
+        }
+        if (effects.includes('养颜')) {
+          details += " 促进气血循环，改善肌肤状态，";
+        }
+        if (effects.includes('理气')) {
+          details += " 调节身体机能，提升代谢效率，";
+        }
+        details = details.slice(0, -1) + "。适合现代生活场景，为2025年的你提供自然呵护。";
+        
+        // 生成品质评分（根据组合多样性）
+        const quality = 5 + Math.floor(Math.random() * 4) + (effects.length > 3 ? 1 : 0);
+        
+        // 随机图片ID
+        const randomId = 30 + Math.floor(Math.random() * 10);
+        
+        // 生成名称（使用新的命名逻辑）
+        const name = generateSachetName(selectedItems, effects);
+        
+        // 生成描述
+        const descriptions = [
+          "2025年度推荐配方，香气层次丰富",
+          "传统智慧与现代需求结合的创新配方",
+          "适合当代生活场景的实用香囊",
+          "为2025定制的个人专属香方",
+          "融合自然能量的年度精选配方"
+        ];
+        const description = descriptions[Math.floor(Math.random() * descriptions.length)];
+        
+        displaySachetResult(
+          name,
+          description,
+          effects,
+          details,
+          selectedFragrances,
+          quality,
+          `https://picsum.photos/id/${randomId}/300/300`
+        );
+      }
+    }
+
+    // 显示香囊结果
+    function displaySachetResult(name, description, effects, effectDetail, ingredients, quality, image) {
+      // 更新香囊信息
+      sachetImage.src = image;
+      sachetImage.classList.add('pulse');
+      setTimeout(() => sachetImage.classList.remove('pulse'), 2000);
+      
+      sachetName.textContent = name;
+      sachetName.classList.add('text-primary', 'font-semibold');
+      
+      sachetDescription.textContent = description;
+      
+      // 显示功效标签
+      effectsList.innerHTML = '';
+      effects.forEach(effect => {
+        const effectEl = document.createElement('span');
+        effectEl.className = 'bg-secondary/20 text-primary px-3 py-1 rounded-full text-sm';
+        effectEl.textContent = effect;
+        effectsList.appendChild(effectEl);
+      });
+      
+      // 显示详细作用分析
+      effectDetails.textContent = effectDetail;
+      
+      // 显示配方
+      ingredientsList.innerHTML = '';
+      ingredients.forEach(id => {
+        const fragrance = fragrances.find(f => f.id === id);
+        const ingredientEl = document.createElement('span');
+        ingredientEl.className = 'mr-2 inline-block mb-1';
+        ingredientEl.innerHTML = `<i class="fa ${fragrance.icon} text-primary/70 mr-1"></i>${fragrance.name}`;
+        ingredientsList.appendChild(ingredientEl);
+      });
+      
+      // 显示评分
+      qualityScore.textContent = quality;
+      
+      // 显示结果区域
+      effectArea.classList.remove('hidden');
+      effectArea.classList.add('fade-in');
+    }
+
+    // 重置游戏
+    function resetGame() {
+      // 清空选中状态
+      selectedFragrances.forEach(id => {
+        const fragranceEl = document.getElementById(`fragrance-${id}`);
+        fragranceEl.classList.remove('selected');
+      });
+      
+      selectedFragrances = [];
+      updateCreateButton();
+      
+      // 重置结果区域
+      sachetImage.src = 'https://picsum.photos/id/96/300/300';
+      sachetName.textContent = '等待配制...';
+      sachetName.classList.remove('text-primary', 'font-semibold');
+      sachetDescription.textContent = '选择香料并点击生成按钮';
+      effectArea.classList.add('hidden');
+      
+      // 重置选中数量显示
+      selectedCountEl.textContent = '3-5';
+    }
+
+    // 显示说明
+    function showInstructions() {
+      instructionsModal.classList.remove('hidden');
+      instructionsModal.classList.add('fade-in');
+    }
+
+    // 隐藏说明
+    function hideInstructions() {
+      instructionsModal.classList.add('hidden');
+    }
+
+    // 切换移动菜单
+    function toggleMobileMenu() {
+      mobileMenu.classList.toggle('hidden');
+    }
+
+    // 事件监听
+    createBtn.addEventListener('click', createSachet);
+    resetBtn.addEventListener('click', resetGame);
+    mobileResetBtn.addEventListener('click', () => {
+      resetGame();
+      toggleMobileMenu();
+    });
+    instructionsBtn.addEventListener('click', showInstructions);
+    mobileInstructionsBtn.addEventListener('click', () => {
+      showInstructions();
+      toggleMobileMenu();
+    });
+    closeInstructionsBtn.addEventListener('click', hideInstructions);
+    gotItBtn.addEventListener('click', hideInstructions);
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+    // 点击模态框外部关闭
+    instructionsModal.addEventListener('click', (e) => {
+      if (e.target === instructionsModal) {
+        hideInstructions();
+      }
+    });
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      initFragranceGrid();
+      updateCreateButton();
+    });
+  </script>
+</body>
+</html>
